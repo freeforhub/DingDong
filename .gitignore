@@ -1,0 +1,52 @@
+# SwiftPM and Xcode
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Local outputs and editor settings
+dist/
+generated_images/
+.vscode/
+.idea/
+.DS_Store
+*.log
+*.dSYM/
+
+# Credentials, session data and signing material
+.env
+.env.*
+!.env.example
+.codex/
+auth.json
+*.jsonl
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+
+# Local Git metadata when .git is unavailable
+/.dingdong-git/
+/.local/
+*.xcarchive/
+*.cer
+*.crt
+*.keystore
+*.jks
+*.pfx
+*.kdbx
+*.credentials
+*.sqlite*
+*.db
+*.zip
+*.dmg
+*.app/
+*.mobileconfig
+.netrc
+.npmrc
+.ssh/
+.aws/
+secrets/
