@@ -4,7 +4,9 @@ public struct Antigravity: Harness {
     public let name = "Antigravity"
     private let customPath: String
     public let model: String?
-    public init(path: String = "", model: String? = nil) {
+    let effort: String?
+    public init(path: String = "", model: String? = nil, effort: String? = nil) {
+        self.effort = effort
         customPath = path
         self.model = model
     }
@@ -111,16 +113,23 @@ public struct Antigravity: Harness {
         return groups
     }
 
-    public func send(_ message: String) throws {
+    @discardableResult public func send(_ message: String) throws -> Reply {
         guard !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw Issue("消息不能为空")
         }
         var args: [String] = []
         if let model { args += ["--model", model] }
+        if let effort { args += ["--effort", effort] }
+        args += ["--output-format", "json"]
         let output = try CLIProcess(name: name, path: location).run(
             args + [
                 "--sandbox", "--disable-slash-commands", "--print-timeout", "75s", "-p", message,
             ])
-        guard !output.isEmpty else { throw Issue("agy 未返回响应，请核对登录和用量") }
+        guard let object = try? JSONSerialization.jsonObject(with: output) as? [String: Any],
+            object["status"] as? String == "SUCCESS", let response = object["response"] as? String
+        else {
+            throw Issue.diagnose(String(decoding: output, as: UTF8.self))
+        }
+        return try Reply(prompt: message, text: response)
     }
 }

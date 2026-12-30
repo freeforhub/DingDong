@@ -67,17 +67,18 @@ final class AntigravityTests: XCTestCase {
               exit 0
             fi
             [ "$1" = --model ] && [ "$2" = 'Gemini B' ] || exit 4
-            shift 2
+            [ "$3" = --effort ] && [ "$4" = high ] && [ "$5" = --output-format ] && [ "$6" = json ] || exit 6
+            shift 6
             [ "$#" = 6 ] && [ "$1" = --sandbox ] && [ "$2" = --disable-slash-commands ] || exit 2
             [ "$5" = -p ] && [ "$6" = '叮咚鸡 $(exit 1)' ] || exit 3
-            echo 'OK'
+            echo '{"status":"SUCCESS","response":"大狗叫"}'
             """#
         try script.write(to: url, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: url.path)
-        let agy = Antigravity(path: url.path, model: "Gemini B")
+        let agy = Antigravity(path: url.path, model: "Gemini B", effort: "high")
         XCTAssertEqual(try agy.read().used, 5)
         XCTAssertNil(agy.cached())
-        try agy.send("叮咚鸡 $(exit 1)")
+        XCTAssertEqual(try agy.send("叮咚鸡 $(exit 1)").text, "大狗叫")
         XCTAssertThrowsError(try agy.send("  "))
         XCTAssertThrowsError(try Antigravity(path: url.path + ".missing").read())
     }

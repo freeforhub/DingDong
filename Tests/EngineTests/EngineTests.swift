@@ -73,15 +73,19 @@ final class EngineTests: XCTestCase {
             exec)
               [ "$PWD" != "/" ] && [ -z "$(ls -A)" ] || exit 2
               case "$*" in *--ephemeral*--skip-git-repo-check*--sandbox\ read-only*) ;; *) exit 3;; esac
-              [ "$(cat)" = '叮咚鸡 $(exit 1)' ] || exit 4 ;;
+              [ "$(cat)" = '叮咚鸡 $(exit 1)' ] || exit 4
+              case "$*" in *"--model demo --effort low"*) ;; *) exit 5;; esac
+              while [ "$1" != "--output-last-message" ]; do shift || exit 6; done
+              echo "大狗叫" >&2
+              echo "你好" > "$2" ;;
             *) exit 5 ;;
             esac
             """#
         try script.write(to: file, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: file.path)
-        let cli = Codex(path: file.path)
+        let cli = Codex(path: file.path, model: "demo", effort: "low")
         XCTAssertEqual(try cli.read().used, 7)
-        try cli.send("叮咚鸡 $(exit 1)")
+        XCTAssertEqual(try cli.send("叮咚鸡 $(exit 1)").text, "你好")
     }
 
     func testLocalReadOnly() throws {

@@ -1,14 +1,18 @@
 import Foundation
 
-struct Issue: LocalizedError {
-    let errorDescription: String?
+public struct Issue: LocalizedError {
+    public let errorDescription: String?
     init(_ value: String) { errorDescription = value }
 }
 
 public struct Codex: Harness {
     public let name = "Codex"
     let path: String
-    public init(path: String = "") {
+    let model: String?
+    let effort: String?
+    public init(path: String = "", model: String? = nil, effort: String? = nil) {
+        self.model = model
+        self.effort = effort
         self.path =
             path.isEmpty
             ? [
@@ -36,6 +40,9 @@ public struct Codex: Harness {
 
     static func decode(_ data: Data) throws -> Quota {
         let response = try JSONSerialization.jsonObject(with: data) as? Object
+        if let error = response?["error"] as? Object, let message = error["message"] as? String {
+            throw Issue.diagnose(message)
+        }
         let result = response?["result"] as? Object
         let map = result?["rateLimitsByLimitId"] as? Object
         guard let limits = (map?["codex"] ?? result?["rateLimits"]) as? Object,
@@ -102,17 +109,19 @@ public struct Codex: Harness {
         return nil
     }
 
-    public func send(_ message: String) throws {
+    @discardableResult public func send(_ message: String) throws -> Reply {
         let status = try run(["login", "status"])
         guard String(decoding: status, as: UTF8.self).contains("Logged in using ChatGPT") else {
             throw Issue("请先使用 ChatGPT 账号登录 Codex")
         }
-        _ = try run(
-            [
-                "exec", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check",
-                "--sandbox", "read-only", "--no-read-memories", "--no-subagents", "--web-search", "disabled",
-                "-",
-            ],
-            input: message)
+        var args = [
+            "exec", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check",
+            "--sandbox", "read-only", "--no-read-memories", "--no-subagents", "--web-search", "disabled",
+        ]
+        if let model { args += ["--model", model] }
+        if let effort { args += ["--effort", effort] }
+        let data = try CLIProcess(name: name, path: path).run(
+            args + ["-"], input: message, finalMessage: true)
+        return try Reply(prompt: message, text: String(decoding: data, as: UTF8.self))
     }
 }

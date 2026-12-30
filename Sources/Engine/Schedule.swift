@@ -12,7 +12,7 @@ public protocol Harness: Sendable {
     var name: String { get }
     func read() throws -> Quota
     func cached() -> Quota?
-    func send(_ message: String) throws
+    @discardableResult func send(_ message: String) throws -> Reply
 }
 
 public struct Schedule: Codable {
@@ -22,7 +22,7 @@ public struct Schedule: Codable {
     public var message = "叮咚鸡"
     public private(set) var boundary: Date?
     public private(set) var lastAttempt: Date?
-    private var lastSlot: Date?
+    public private(set) var lastSlot: Date?
     private var enabledAt = Date()
     public init() {}
 

@@ -29,6 +29,14 @@ open dist/DingDong.app
 
 The app is ad hoc signed locally and has not been notarized. Quit older copies before updating. For launch at login, move the app to a stable location first.
 
+## Models and replies
+
+Pause scheduling to change the model and reasoning effort. The CLI decides when set to default. Codex choices come from the local model cache. Changing models resets effort to default. Some Antigravity models may reject individual effort levels.
+
+DingDong reports known quota blocks, sign-in failures, throttling and connection problems. For the exact prompt “叮咚鸡”, the panel checks the final reply for “大狗叫”. This literal match cannot measure model quality. The preview stays in memory. History stores the outcome without raw replies or diagnostic logs.
+
+Reopen the window from the Dock, Finder or the bell menu after closing or minimizing it.
+
 ## Choose a schedule
 
 Wait for **实时查询** (live reading), enter a message of up to 120 characters and select a mode. **启用自动发送** enables the schedule. Turn it off before editing. **立即发送** attempts a real send even when scheduling is off.
